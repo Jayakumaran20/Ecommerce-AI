@@ -1,154 +1,149 @@
-# EcommerceAI — AI-Powered E-Commerce Platform
+<div align="center">
 
-> A production-ready, cloud-native e-commerce REST API built on **.NET 6**, **SQL Server**, **Redis**, and **Azure AI** services, containerized with **Docker**, and deployed via **GitHub Actions CI/CD** to **Azure App Service**.
+# EcommerceAI
 
-[![CI/CD Pipeline](https://github.com/your-org/EcommerceAI/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/your-org/EcommerceAI/actions)
+### AI-Powered Full-Stack E-Commerce Platform
+
+**ASP.NET Core 8** · **Angular 19** · **Azure OpenAI GPT-4** · **Redis** · **SQL Server** · **Docker**
+
+[![CI/CD Pipeline](https://github.com/Jayakumaran20/Ecommerce-AI/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Jayakumaran20/Ecommerce-AI/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![.NET 6](https://img.shields.io/badge/.NET-6.0-purple)](https://dotnet.microsoft.com/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![Angular 19](https://img.shields.io/badge/Angular-19-DD0031?logo=angular)](https://angular.dev/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://www.docker.com/)
+[![Azure](https://img.shields.io/badge/Azure-Deployed-0078D4?logo=microsoftazure)](https://azure.microsoft.com/)
+
+A production-ready, cloud-native e-commerce platform with integrated GPT-4 AI features — semantic search, personalized recommendations, AI-written product descriptions, and a real-time shopping chatbot. All prices displayed in **Indian Rupee (₹)**.
+
+[Features](#features) · [Tech Stack](#tech-stack) · [Quick Start](#quick-start) · [API Reference](#api-reference) · [Architecture](#architecture)
+
+</div>
 
 ---
 
-## Architecture Diagram
+## What Makes This Special?
+
+| | Feature |
+|--|---------|
+| **GPT-4 Chatbot** | A floating AI assistant that answers product questions in natural language, remembers conversation context, and suggests relevant items from the live catalog |
+| **Semantic Search** | Find products using natural language — *"something warm for winter under ₹2000"* — powered by `text-embedding-ada-002` vector similarity |
+| **AI Recommendations** | GPT-4 analyzes purchase history and generates personalized product picks, cached for speed |
+| **Sentiment Analysis** | Every review is automatically scored by Azure Text Analytics (Positive / Negative / Neutral + confidence) |
+| **AI Price Suggestion** | Admins get GPT-4-powered competitive pricing analysis for any product |
+| **AI Description Gen** | One click generates SEO-optimized, 2–3 paragraph product copy via GPT-4 |
+
+---
+
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              CLIENT LAYER                                       │
-│         Web Browser / Mobile App / Postman / Frontend SPA                       │
-└────────────────────────────────┬────────────────────────────────────────────────┘
-                                 │ HTTPS
-                                 ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                           AZURE APP SERVICE                                      │
-│  ┌─────────────────────────────────────────────────────────────────────────┐    │
-│  │                     EcommerceAI.API (.NET 6)                            │    │
-│  │                                                                         │    │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  ┌──────────────┐ │    │
-│  │  │ AuthController│  │ProductsCtrlr │  │CartCtrlr   │  │  AIController│ │    │
-│  │  │  /auth/*      │  │ /products/*  │  │  /cart/*   │  │  /ai/*       │ │    │
-│  │  └──────┬───────┘  └──────┬───────┘  └─────┬──────┘  └──────┬───────┘ │    │
-│  │         │                 │                 │                 │         │    │
-│  │  ┌──────▼─────────────────▼─────────────────▼─────────────────▼───────┐│    │
-│  │  │              Exception Handling Middleware                          ││    │
-│  │  │         JWT Authentication Middleware   Serilog Logging             ││    │
-│  │  └────────────────────────────────────────────────────────────────────┘│    │
-│  └──────────────────────────────────┬──────────────────────────────────────┘    │
-└─────────────────────────────────────│──────────────────────────────────────────┘
-                                      │
-          ┌───────────────────────────┼────────────────────────────┐
-          │                           │                            │
-          ▼                           ▼                            ▼
-┌─────────────────┐         ┌─────────────────┐          ┌─────────────────┐
-│  APPLICATION    │         │  INFRASTRUCTURE │          │   AZURE AI      │
-│     LAYER       │         │     LAYER       │          │   SERVICES      │
-│                 │         │                 │          │                 │
-│ AuthService     │         │ UserRepository  │          │ Azure OpenAI    │
-│ ProductService  │────────▶│ ProductRepo     │          │  (GPT-4)        │
-│ CartService     │         │ CartRepository  │          │  ┌───────────┐  │
-│ OrderService    │         │ OrderRepository │          │  │ Chatbot   │  │
-│ ReviewService   │         │ ReviewRepo      │          │  │ Recommend │  │
-│ MappingProfile  │         │                 │          │  │ Desc Gen  │  │
-│ (AutoMapper)    │         │ AppDbContext     │          │  │ Pricing   │  │
-└─────────────────┘         │ (EF Core 6)     │          │  └───────────┘  │
-          │                 └───────┬─────────┘          │                 │
-          │                         │                     │ Azure Cognitive │
-          ▼                         │                     │  Services       │
-┌─────────────────┐                 │                     │  ┌───────────┐  │
-│   CORE LAYER    │                 │                     │  │ Sentiment │  │
-│                 │                 │                     │  │ Analysis  │  │
-│ Entities:       │                 │                     │  └───────────┘  │
-│  User           │                 │                     └────────┬────────┘
-│  Product        │                 │                              │
-│  Category       │                 ▼                              │
-│  Cart/Order     │       ┌─────────────────┐                     │
-│  Review         │       │   SQL SERVER    │◀────────────────────┘
-│  ChatHistory    │       │  (Azure SQL /   │
-│                 │       │   Docker MSSQL) │
-│ Interfaces:     │       │                 │
-│  IRepository<T> │       │ Tables:         │
-│  IAIService     │       │  Users          │
-│  ICacheService  │       │  Products       │
-│  IAuthService   │       │  Categories     │
-│  ITokenService  │       │  Cart/CartItems │
-└─────────────────┘       │  Orders/Items   │
-                          │  Reviews        │
-                          │  ChatHistories  │
-                          │  ProductEmbed.  │
-                          └────────┬────────┘
-                                   │
-                          ┌────────▼────────┐
-                          │  REDIS CACHE    │
-                          │  (Cache-Aside)  │
-                          │                 │
-                          │ Cached Items:   │
-                          │  Product lists  │
-                          │  Product detail │
-                          │  Featured prods │
-                          │  AI Recommends  │
-                          │  Semantic srch  │
-                          └─────────────────┘
+╔══════════════════════════════════════════════════════════════════════════╗
+║                        ANGULAR 19  SPA  (Frontend)                       ║
+║                                                                          ║
+║  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ║
+║  │  Home    │  │ Products │  │   Cart   │  │  Orders  │  │  Admin   │  ║
+║  │  Page    │  │ Catalog  │  │Checkout  │  │ History  │  │Dashboard │  ║
+║  └──────────┘  └──────────┘  └──────────┘  └──────────┘  └──────────┘  ║
+║                                                                          ║
+║  Tailwind CSS 3.4 · Angular Material 19 · RxJS 7.8 · TypeScript 5.7     ║
+║  OnPush Change Detection · Debounced Search · JWT Interceptors           ║
+╚══════════════════════════════════════╦═══════════════════════════════════╝
+                                       ║  HTTPS / REST
+                                       ▼
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    ASP.NET CORE 8  WEB API  (Backend)                    ║
+║                                                                          ║
+║  Auth · Products · Cart · Orders · Categories · Reviews · AI · Admin     ║
+║                                                                          ║
+║  JWT Bearer Auth · FluentValidation · AutoMapper · Serilog · Swagger     ║
+╚════════╦═══════════════════╦═════════════════════╦════════════════════════╝
+         ║                   ║                     ║
+         ▼                   ▼                     ▼
+  ┌─────────────┐   ┌────────────────┐   ┌─────────────────────┐
+  │  SQL SERVER │   │  REDIS CACHE   │   │   AZURE AI SERVICES │
+  │             │   │                │   │                     │
+  │  EF Core 8  │   │  Cache-Aside   │   │  Azure OpenAI GPT-4 │
+  │  10 tables  │   │  512 MB limit  │   │  text-embedding-    │
+  │  Code-First │   │  10–30 min TTL │   │    ada-002          │
+  │  Migrations │   │  Pattern evict │   │  Text Analytics     │
+  └─────────────┘   └────────────────┘   └─────────────────────┘
+```
 
-─────────────────────────────────────────────────────────
-                  GITHUB ACTIONS CI/CD
-─────────────────────────────────────────────────────────
+### Clean Architecture (Backend)
 
-  [Push to main] ──▶ [Build & Test] ──▶ [Security Scan]
-                           │
-                    [Docker Build & Push]
-                    (GitHub Container Registry)
-                           │
-                    [Deploy Azure App Service]
-                    (Production Slot)
-
-  [Push to develop] ──▶ [Build & Test] ──▶ [Deploy Staging]
-─────────────────────────────────────────────────────────
+```
+EcommerceAI.Core           ← Zero dependencies. Entities + Interfaces.
+       ↑
+EcommerceAI.Application    ← Business logic. Services + DTOs + AutoMapper.
+       ↑
+EcommerceAI.Infrastructure ← EF Core, Redis, JWT, Azure AI implementations.
+       ↑
+EcommerceAI.API            ← Controllers, Middleware, DI wiring, Swagger.
 ```
 
 ---
 
 ## Features
 
-### Core E-Commerce
-| Feature | Description |
-|---------|-------------|
-| **JWT Auth** | Access + Refresh token pair with role-based authorization (Customer/Admin) |
-| **Product Catalog** | Paginated, filterable, sortable product listings with categories |
-| **Shopping Cart** | Add, update quantity, remove, clear — with stock validation |
-| **Order Management** | Place orders from cart, order history, status tracking |
-| **Reviews & Ratings** | Product reviews with automated sentiment scoring |
-| **Admin Dashboard** | Full control over products, categories, users, and orders |
-| **Redis Caching** | Cache-aside pattern on product catalog — 10-20min TTL |
+### Frontend (Angular 19)
 
-### AI Features (Azure OpenAI + Azure Cognitive Services)
-| Feature | Endpoint | Description |
-|---------|----------|-------------|
-| 🤖 **Shopping Chatbot** | `POST /api/v1/ai/chat` | GPT-4 powered assistant with conversation history |
-| 🎯 **Recommendations** | `GET /api/v1/ai/recommendations` | Personalized picks based on purchase history |
-| 🔍 **Semantic Search** | `POST /api/v1/ai/search` | Natural language product search via vector embeddings |
-| 📝 **Description Gen** | `POST /api/v1/ai/generate-description` | AI-generated SEO-optimized product descriptions |
-| 💰 **Price Suggestion** | `POST /api/v1/ai/suggest-price` | Competitive pricing analysis from GPT-4 |
-| 😊 **Sentiment Analysis** | Auto on every review | Azure Text Analytics scores review sentiment |
+| Area | Details |
+|------|---------|
+| **Product Catalog** | Paginated grid · filter by category · sort by price/rating · stock badges |
+| **Product Detail** | Image gallery · star ratings · add to cart · AI-generated description tab |
+| **Shopping Cart** | Real-time item count badge · quantity controls · subtotals in ₹ |
+| **Checkout** | Address form · order summary · confirmation screen |
+| **Order History** | Full order list + per-order detail with status timeline |
+| **User Profile** | Account info · change password |
+| **AI Chat Widget** | Floating GPT-4 assistant on every page |
+| **Admin Dashboard** | Metrics overview · product/category/order/user management |
+| **Performance** | `OnPush` change detection · 400 ms debounced search · lazy-loaded routes |
+
+### Backend (ASP.NET Core 8)
+
+| Area | Details |
+|------|---------|
+| **Authentication** | JWT access tokens (60 min) + refresh tokens (7 days) · single-use rotation |
+| **Authorization** | Role-based: `Customer` / `Admin` · `[Authorize]` attribute |
+| **Caching** | Redis Cache-Aside on product catalog · pattern-based invalidation |
+| **Validation** | FluentValidation on all request DTOs |
+| **Logging** | Serilog → Console + daily rolling File + Azure Application Insights |
+| **Docs** | Swagger / OpenAPI 3.0 at `/` in development |
+| **Health Check** | `GET /health` → SQL Server reachability |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | ASP.NET Core 6 Web API |
-| Database | SQL Server (Azure SQL / Docker MSSQL) |
-| ORM | Entity Framework Core 6 (Code-First, Migrations) |
-| Cache | Redis (StackExchange.Redis) |
-| AI/ML | Azure OpenAI Service (GPT-4, text-embedding-ada-002) |
-| AI/NLP | Azure Cognitive Services Text Analytics |
-| Auth | JWT Bearer + Refresh Tokens |
-| Mapping | AutoMapper |
-| Logging | Serilog (Console + File + AppInsights) |
-| Docs | Swagger / OpenAPI 3.0 (Swashbuckle) |
-| Container | Docker (multi-stage build) |
-| Orchestration | Docker Compose |
-| CI/CD | GitHub Actions → Azure App Service |
-| Security | BCrypt password hashing, CORS, HTTPS |
+### Backend
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| ASP.NET Core | **8.0** | Web API framework |
+| Entity Framework Core | **8.0** | ORM, Code-First migrations |
+| SQL Server | 2022 | Primary database |
+| StackExchange.Redis | 2.7.10 | Distributed cache |
+| Azure.AI.OpenAI | 1.0.0-beta.17 | GPT-4 + embeddings |
+| Azure.AI.TextAnalytics | 5.3.0 | Sentiment analysis |
+| AutoMapper | 12.0.1 | DTO ↔ Entity mapping |
+| FluentValidation | 11.3.0 | Request validation |
+| BCrypt.Net-Next | 4.0.3 | Password hashing |
+| Serilog | 8.0.0 | Structured logging |
+| Swashbuckle | 6.5.0 | Swagger/OpenAPI |
+| JwtBearer | 8.0.0 | JWT authentication |
+| Docker | — | Containerization |
+
+### Frontend
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| Angular | **19.2** | SPA framework (standalone components) |
+| TypeScript | **5.7** | Type safety |
+| Tailwind CSS | **3.4** | Utility-first styling |
+| Angular Material | **19.2** | UI component library |
+| RxJS | **7.8** | Reactive programming |
+| Angular CLI | 19.2 | Build tooling |
+| Karma + Jasmine | 6.4 / 5.6 | Unit testing |
 
 ---
 
@@ -156,30 +151,54 @@
 
 ```
 EcommerceAI/
+│
+├── frontend/                            Angular 19 SPA
+│   └── src/app/
+│       ├── core/
+│       │   ├── models/                  TypeScript interfaces
+│       │   ├── services/                API service layer
+│       │   └── guards/                  Auth + Admin guards
+│       ├── features/
+│       │   ├── home/                    Landing page
+│       │   ├── products/                Catalog + product detail
+│       │   ├── cart/                    Shopping cart
+│       │   ├── checkout/                Checkout + order placement
+│       │   ├── orders/                  Order history + detail
+│       │   ├── auth/                    Login + register
+│       │   ├── profile/                 User profile
+│       │   └── admin/                   Admin dashboard
+│       └── shared/
+│           └── components/
+│               ├── product-card/        Reusable card (OnPush)
+│               ├── ai-chat/             Floating GPT-4 chat widget
+│               ├── navbar/              Top nav with cart badge
+│               └── footer/             Site footer
+│
 ├── src/
-│   ├── EcommerceAI.Core/              # Domain layer — zero dependencies
-│   │   ├── Entities/                  # User, Product, Cart, Order, Review...
-│   │   ├── Enums/                     # UserRole, OrderStatus, PaymentStatus
-│   │   └── Interfaces/                # Repository + Service contracts
-│   │       ├── Repositories/
-│   │       └── Services/
-│   ├── EcommerceAI.Application/       # Business logic layer
-│   │   ├── DTOs/                      # Request/response models
-│   │   ├── Services/                  # AuthService, ProductService, etc.
-│   │   └── Mappings/                  # AutoMapper profile
-│   ├── EcommerceAI.Infrastructure/    # External concerns layer
-│   │   ├── Data/                      # AppDbContext + EF Configurations
-│   │   ├── Repositories/              # EF Core repository implementations
-│   │   └── Services/                  # TokenService, CacheService, AIService
-│   └── EcommerceAI.API/               # Presentation layer
-│       ├── Controllers/               # Auth, Products, Cart, Orders, AI, Admin
-│       ├── Middleware/                # Global exception handling
-│       ├── Extensions/                # DI service registrations
-│       ├── Program.cs                 # App bootstrap
-│       └── appsettings.json           # Configuration
-├── .github/workflows/ci-cd.yml        # GitHub Actions pipeline
-├── Dockerfile                         # Multi-stage Docker build
-├── docker-compose.yml                 # Full local stack (API + SQL + Redis)
+│   ├── EcommerceAI.Core/                Domain — zero dependencies
+│   │   ├── Entities/                    10 entities (see below)
+│   │   ├── Enums/                       UserRole, OrderStatus, PaymentStatus
+│   │   └── Interfaces/                  IRepository<T>, IAIService, ICacheService...
+│   │
+│   ├── EcommerceAI.Application/         Business logic
+│   │   ├── DTOs/                        Request / response models
+│   │   ├── Services/                    AuthService, ProductService, CartService...
+│   │   └── Mappings/                    AutoMapper profile
+│   │
+│   ├── EcommerceAI.Infrastructure/      External integrations
+│   │   ├── Data/                        AppDbContext + EF Configurations
+│   │   ├── Repositories/               EF Core repository implementations
+│   │   └── Services/                    TokenService, CacheService, AIService
+│   │
+│   └── EcommerceAI.API/                 HTTP layer
+│       ├── Controllers/                 8 controllers
+│       ├── Middleware/                  Global exception handler
+│       ├── Extensions/                  DI registration helpers
+│       └── Program.cs                   App bootstrap
+│
+├── .github/workflows/ci-cd.yml          5-job CI/CD pipeline
+├── Dockerfile                           4-stage build (restore→build→publish→runtime)
+├── docker-compose.yml                   API + SQL Server + Redis + Redis Commander
 └── README.md
 ```
 
@@ -187,231 +206,343 @@ EcommerceAI/
 
 ## Quick Start
 
-### Option 1 — Docker Compose (Recommended)
+### Option 1 — Docker Compose (Easiest)
+
+> Runs the full stack — API, SQL Server, and Redis — in one command.
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/EcommerceAI.git
-cd EcommerceAI
+# 1. Clone
+git clone https://github.com/Jayakumaran20/Ecommerce-AI.git
+cd Ecommerce-AI
 
-# Copy and configure environment
-cp src/EcommerceAI.API/appsettings.json src/EcommerceAI.API/appsettings.Production.json
-# Edit appsettings.Production.json with your Azure AI keys
+# 2. Add your Azure AI keys to docker-compose.yml (see Configuration section)
 
-# Start the full stack (API + SQL Server + Redis)
+# 3. Start everything
 docker-compose up --build
 
-# API is live at: http://localhost:5000
-# Swagger UI:    http://localhost:5000 (root redirects)
+# API + Swagger: http://localhost:5000
+# Redis UI:      http://localhost:8081  (run with --profile dev-tools)
 ```
 
-### Option 2 — Local Development
+---
 
-**Prerequisites:** .NET 6 SDK, SQL Server, Redis
+### Option 2 — Local Backend
+
+**Prerequisites:** .NET 8 SDK · SQL Server · Redis
 
 ```bash
-# 1. Restore packages
+# 1. Restore
 dotnet restore EcommerceAI.sln
 
-# 2. Configure connection strings in appsettings.Development.json
+# 2. Configure (edit with your values)
+#    src/EcommerceAI.API/appsettings.Development.json
 
-# 3. Apply database migrations
+# 3. Run database migrations
 cd src/EcommerceAI.API
-dotnet ef database update --project ../EcommerceAI.Infrastructure
 
-# 4. Run the API
+dotnet ef migrations add InitialCreate \
+  --project ../EcommerceAI.Infrastructure
+
+dotnet ef migrations add AddPerformanceIndexes \
+  --project ../EcommerceAI.Infrastructure
+
+dotnet ef database update \
+  --project ../EcommerceAI.Infrastructure
+
+# 4. Start API
 dotnet run
 
-# Swagger: https://localhost:5001
+# Swagger UI: https://localhost:5001
+```
+
+---
+
+### Option 3 — Local Frontend
+
+**Prerequisites:** Node.js 18+ · Angular CLI 19
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start dev server (proxies /api/* to the backend)
+ng serve
+
+# App: http://localhost:4200
 ```
 
 ---
 
 ## Configuration
 
-Edit `src/EcommerceAI.API/appsettings.json`:
+`src/EcommerceAI.API/appsettings.json`:
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=...;Database=EcommerceAI;...",
+    "DefaultConnection": "Server=localhost,1433;Database=EcommerceAI;User Id=sa;Password=...;TrustServerCertificate=True;",
     "Redis": "localhost:6379"
   },
   "JwtSettings": {
-    "Secret": "YOUR_JWT_SECRET_MIN_32_CHARS",
+    "Secret": "YourSuperSecretKeyThatIsAtLeast32CharactersLong",
     "Issuer": "EcommerceAI",
     "Audience": "EcommerceAIUsers",
-    "ExpiryMinutes": "60"
+    "ExpiryMinutes": 60,
+    "RefreshTokenExpiryDays": 7
   },
   "AzureOpenAI": {
     "Endpoint": "https://YOUR_RESOURCE.openai.azure.com/",
-    "ApiKey": "YOUR_API_KEY",
+    "ApiKey": "YOUR_AZURE_OPENAI_KEY",
     "DeploymentName": "gpt-4",
     "EmbeddingDeploymentName": "text-embedding-ada-002"
   },
   "AzureCognitiveServices": {
     "Endpoint": "https://YOUR_RESOURCE.cognitiveservices.azure.com/",
-    "ApiKey": "YOUR_KEY"
-  }
+    "ApiKey": "YOUR_COGNITIVE_SERVICES_KEY"
+  },
+  "AllowedOrigins": [
+    "http://localhost:4200",
+    "https://your-frontend.azurewebsites.net"
+  ]
 }
 ```
 
-### GitHub Actions Secrets Required
+### GitHub Actions Secrets
 
 | Secret | Description |
 |--------|-------------|
-| `AZURE_WEBAPP_PUBLISH_PROFILE` | Azure App Service publish profile XML |
+| `AZURE_WEBAPP_PUBLISH_PROFILE` | Azure App Service publish profile (production) |
 | `AZURE_WEBAPP_STAGING_PUBLISH_PROFILE` | Staging slot publish profile |
-| `CODECOV_TOKEN` | Codecov.io token (optional) |
+| `CODECOV_TOKEN` | Codecov.io token (optional — for coverage reports) |
 
 ---
 
 ## API Reference
 
-### Authentication
+### Authentication — `/api/v1/auth`
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/v1/auth/register` | Public | Register new account |
-| POST | `/api/v1/auth/login` | Public | Login → JWT tokens |
-| POST | `/api/v1/auth/refresh` | Public | Refresh access token |
-| POST | `/api/v1/auth/logout` | Bearer | Revoke refresh token |
-| POST | `/api/v1/auth/change-password` | Bearer | Change password |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/register` | Public | Create account |
+| `POST` | `/login` | Public | Login → JWT + refresh token |
+| `POST` | `/refresh` | Public | Rotate refresh token |
+| `POST` | `/logout` | Bearer | Revoke refresh token |
+| `POST` | `/change-password` | Bearer | Update password |
 
-### Products
+### Products — `/api/v1/products`
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/products` | Public | Get paginated catalog |
-| GET | `/api/v1/products/featured` | Public | Get featured products |
-| GET | `/api/v1/products/{id}` | Public | Get product details |
-| POST | `/api/v1/products` | Admin | Create product |
-| PUT | `/api/v1/products/{id}` | Admin | Update product |
-| DELETE | `/api/v1/products/{id}` | Admin | Soft-delete product |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/` | Public | Paginated + filtered catalog |
+| `GET` | `/featured` | Public | Featured products |
+| `GET` | `/{id}` | Public | Product detail |
+| `POST` | `/` | Admin | Create product |
+| `PUT` | `/{id}` | Admin | Update product |
+| `DELETE` | `/{id}` | Admin | Soft-delete product |
 
-### Cart
+### Categories — `/api/v1/categories`
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/cart` | Bearer | Get my cart |
-| POST | `/api/v1/cart/items` | Bearer | Add item to cart |
-| PUT | `/api/v1/cart/items/{productId}` | Bearer | Update item quantity |
-| DELETE | `/api/v1/cart/items/{productId}` | Bearer | Remove item |
-| DELETE | `/api/v1/cart` | Bearer | Clear cart |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/` | Public | All categories |
+| `GET` | `/{id}` | Public | Category detail |
+| `POST` | `/` | Admin | Create category |
+| `PUT` | `/{id}` | Admin | Update category |
+| `DELETE` | `/{id}` | Admin | Delete category |
 
-### Orders
+### Cart — `/api/v1/cart`
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/v1/orders` | Bearer | Place order from cart |
-| GET | `/api/v1/orders/my-orders` | Bearer | My order history |
-| GET | `/api/v1/orders/{id}` | Bearer | Order details |
-| GET | `/api/v1/orders` | Admin | All orders (paginated) |
-| PUT | `/api/v1/orders/{id}/status` | Admin | Update order status |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/` | Bearer | Get my cart |
+| `POST` | `/items` | Bearer | Add item |
+| `PUT` | `/items/{productId}` | Bearer | Update quantity |
+| `DELETE` | `/items/{productId}` | Bearer | Remove item |
+| `DELETE` | `/` | Bearer | Clear cart |
 
-### AI Features
+### Orders — `/api/v1/orders`
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/v1/ai/chat` | Bearer | AI shopping chatbot |
-| GET | `/api/v1/ai/recommendations` | Bearer | Personalized recommendations |
-| POST | `/api/v1/ai/search` | Public | Semantic product search |
-| POST | `/api/v1/ai/generate-description` | Admin | AI product description |
-| POST | `/api/v1/ai/suggest-price` | Admin | AI price suggestion |
-| POST | `/api/v1/ai/analyze-sentiment` | Admin | Text sentiment analysis |
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/` | Bearer | Place order from cart |
+| `GET` | `/my-orders` | Bearer | My order history |
+| `GET` | `/{id}` | Bearer | Order detail |
+| `GET` | `/` | Admin | All orders (paginated) |
+| `PUT` | `/{id}/status` | Admin | Update order status |
+
+### Reviews — `/api/v1/reviews`
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/product/{productId}` | Public | Reviews for a product |
+| `POST` | `/` | Bearer | Submit review |
+| `DELETE` | `/{id}` | Bearer/Admin | Delete review |
+
+### AI Features — `/api/v1/ai`
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `POST` | `/chat` | Bearer | GPT-4 shopping chatbot |
+| `GET` | `/recommendations` | Bearer | Personalized recommendations |
+| `POST` | `/search` | Public | Semantic vector search |
+| `POST` | `/generate-description` | Admin | AI product description |
+| `POST` | `/suggest-price` | Admin | AI pricing analysis |
+| `POST` | `/analyze-sentiment` | Admin | Text sentiment scoring |
+
+### Admin — `/api/v1/admin`
+
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| `GET` | `/dashboard` | Admin | Platform metrics |
+| `GET` | `/users` | Admin | All users |
+| `PUT` | `/users/{id}/toggle-status` | Admin | Enable / disable user |
+| `PUT` | `/users/{id}/make-admin` | Admin | Promote to Admin role |
 
 ---
 
 ## Database Schema
 
-```sql
-Users          (Id, FirstName, LastName, Email, PasswordHash, Role, IsActive, RefreshToken, ...)
-Categories     (Id, Name, Description, ImageUrl, IsActive)
-Products       (Id, Name, Description, AIGeneratedDescription, Price, DiscountedPrice,
-                Stock, CategoryId, ImageUrl, Tags, Brand, SKU, AverageRating, IsFeatured, ...)
-Cart           (Id, UserId)
-CartItems      (Id, CartId, ProductId, Quantity, UnitPrice)
-Orders         (Id, UserId, Status, PaymentStatus, SubTotal, TaxAmount, TotalAmount,
-                ShippingAddress, ...)
-OrderItems     (Id, OrderId, ProductId, Quantity, UnitPrice, TotalPrice)
-Reviews        (Id, UserId, ProductId, Rating, Comment, SentimentScore, SentimentLabel,
-                IsVerifiedPurchase)
-ChatHistories  (Id, UserId, SessionId, UserMessage, AIResponse, CreatedAt)
-ProductEmbed.  (Id, ProductId, EmbeddingJson, UpdatedAt)
+```
+Users
+  Id · FirstName · LastName · Email · PasswordHash · Role
+  IsActive · RefreshToken · RefreshTokenExpiry · CreatedAt
+
+Categories
+  Id · Name · Description · ImageUrl · IsActive
+
+Products
+  Id · Name · Description · AIGeneratedDescription · Price · DiscountedPrice
+  Stock · CategoryId · ImageUrl · Tags · Brand · SKU
+  AverageRating · TotalReviews · IsFeatured · IsActive
+
+Cart                          CartItems
+  Id · UserId [index]           Id · CartId [index] · ProductId · Quantity · UnitPrice
+
+Orders                        OrderItems
+  Id · UserId · Status          Id · OrderId [index] · ProductId [index]
+  PaymentStatus · SubTotal      Quantity · UnitPrice · TotalPrice
+  TaxAmount · TotalAmount
+  ShippingAddress · CreatedAt
+
+Reviews
+  Id · UserId · ProductId [index] · Rating · Comment
+  SentimentScore · SentimentLabel · IsVerifiedPurchase · CreatedAt
+
+ChatHistories
+  Id · UserId · SessionId · UserMessage · AIResponse · CreatedAt
+
+ProductEmbeddings
+  Id · ProductId · EmbeddingJson · UpdatedAt
 ```
 
 ---
 
 ## Redis Caching Strategy
 
-Cache-aside pattern is applied to the product catalog:
-
 ```
-Request → Check Redis
-    ├── HIT  → Return cached data (fast path ~1ms)
-    └── MISS → Query SQL Server → Store in Redis → Return data
+Request arrives
+    │
+    ▼
+Check Redis ──── HIT ──────────────────────────────▶ Return (~1 ms)
+    │
+   MISS
+    │
+    ▼
+Query SQL Server
+    │
+    ▼
+Store in Redis ──▶ Return data
 
-Cache Keys:
-  products:list:{page}:{size}:{filters}  TTL: 10 min
-  products:detail:{id}                   TTL: 15 min
-  products:featured:{count}              TTL: 20 min
-  recommendations:user:{userId}          TTL: 30 min
-  semantic_search:{queryHash}:{topK}     TTL: 10 min
+Cache Keys & TTL:
+  products:list:{page}:{size}:{filters}   →  10 min
+  products:detail:{id}                    →  15 min
+  products:featured:{count}               →  20 min
+  recommendations:user:{userId}           →  30 min
+  semantic_search:{queryHash}:{topK}      →  10 min
 
-Cache Invalidation:
-  On product CREATE/UPDATE/DELETE → Remove products:* pattern
+Invalidation:
+  Product CREATE / UPDATE / DELETE  →  evict all products:* keys
 ```
 
 ---
 
-## AI Architecture Deep Dive
+## AI Features — How They Work
 
-### 1. Shopping Chatbot
-- Maintains conversation history per `sessionId` in `ChatHistories` table
-- System prompt includes real-time featured products and current date
-- Provides contextual product suggestions alongside responses
+### GPT-4 Shopping Chatbot
+Conversation history is stored per `sessionId` in the `ChatHistories` table. Each request includes a system prompt with the current date and live featured products, so the assistant gives contextually accurate answers and product suggestions.
 
-### 2. Product Recommendations
-- Fetches user's purchase history via `OrderItems`
-- Sends product catalog + history to GPT-4 with structured prompt
-- Falls back to top-rated products if AI unavailable
-- Results cached in Redis for 30 minutes
+### Semantic Search
+Every product has a `text-embedding-ada-002` vector embedding stored as JSON in `ProductEmbeddings`. On each search query, the query string is embedded at runtime and compared against all product vectors using cosine similarity. The top-K closest matches are returned regardless of exact keyword matching.
 
-### 3. Semantic Search (Vector Similarity)
-- Products have `text-embedding-ada-002` embeddings stored as JSON
-- Embeddings auto-generated on product create/update (background task)
-- Query is embedded at runtime → cosine similarity against all product vectors
-- Returns top-K most semantically similar products
+### Personalized Recommendations
+GPT-4 receives the user's full purchase history (via `OrderItems`) alongside the product catalog and returns a ranked list of recommended products. Results are cached in Redis for 30 minutes. Falls back to top-rated products if the AI service is unavailable.
 
-### 4. Sentiment Analysis
-- Every review submission triggers `Azure Text Analytics` sentiment scoring
-- Returns `Positive/Negative/Neutral` label + confidence score (0.0-1.0)
-- Stored on the review for admin analytics and filtering
+### Sentiment Analysis
+Every review submission automatically calls Azure Text Analytics. The response (`Positive`, `Negative`, or `Neutral` + a 0.0–1.0 confidence score) is stored on the review record for admin reporting and filtering.
 
-### 5. AI Description Generator
-- Admin provides product name + category
-- GPT-4 generates 2-3 paragraph SEO-optimized copy
-- Stored as `AIGeneratedDescription` separate from manual description
+---
+
+## CI/CD Pipeline
+
+```
+┌──────────────────────────────────────────────────────┐
+│  Push to  main  branch                               │
+└──────────────────┬───────────────────────────────────┘
+                   │
+         ┌─────────▼──────────┐
+         │  1. build-and-test  │  dotnet build + xplat coverage → Codecov
+         └─────────┬──────────┘
+                   │
+         ┌─────────▼──────────┐
+         │  2. security-scan   │  Trivy (CRITICAL + HIGH) → GitHub Security tab
+         └─────────┬──────────┘
+                   │
+         ┌─────────▼──────────────┐
+         │  3. docker-build-push   │  ghcr.io/{repo}/ecommerceai-api
+         └─────────┬──────────────┘
+                   │
+         ┌─────────▼──────────────┐
+         │  4. deploy-azure        │  ecommerceai-app (production slot)
+         │     + health check      │  GET /health
+         └────────────────────────┘
+
+┌──────────────────────────────────────────────────────┐
+│  Push to  develop  branch                            │
+└──────────────────┬───────────────────────────────────┘
+                   │
+         ┌─────────▼──────────┐
+         │  1. build-and-test  │
+         └─────────┬──────────┘
+                   │
+         ┌─────────▼──────────────┐
+         │  5. deploy-staging      │  ecommerceai-app/staging slot
+         └────────────────────────┘
+```
 
 ---
 
 ## Security
 
-- **Passwords**: BCrypt with work factor 11 (adaptive)
-- **JWT**: HS256 signed, 1-hour expiry, refresh token rotation
-- **Refresh Tokens**: Stored hashed in DB, 7-day expiry, single-use rotation
-- **Authorization**: Role-based (`[Authorize(Roles = "Admin")]`)
-- **HTTPS**: Enforced in production, HSTS
-- **CORS**: Domain whitelist in production, open in development
-- **SQL Injection**: Prevented by EF Core parameterized queries
-- **XSS**: JSON content-type enforcement, no HTML rendering
-- **Sensitive config**: Never committed (`.gitignore` covers `appsettings.Production.json`)
+| Concern | Implementation |
+|---------|---------------|
+| Passwords | BCrypt with work factor 11 (adaptive cost) |
+| Access tokens | JWT HS256 · 60-minute expiry |
+| Refresh tokens | 7-day expiry · stored hashed · single-use rotation |
+| Authorization | `[Authorize(Roles = "Admin")]` on all admin endpoints |
+| Transport | HTTPS enforced in production · HSTS |
+| CORS | Domain whitelist in production · open in development |
+| SQL Injection | EF Core parameterized queries only |
+| XSS | JSON content-type · no server-side HTML rendering |
+| Secrets | `appsettings.Production.json` excluded via `.gitignore` |
+| Container | Non-root `appuser` in Docker image |
 
 ---
 
-## Seeded Admin Credentials
+## Seeded Admin Account
 
-The database is seeded with an admin account for immediate testing:
+The database is pre-seeded for immediate testing:
 
 | Field | Value |
 |-------|-------|
@@ -419,39 +550,29 @@ The database is seeded with an admin account for immediate testing:
 | Password | `Admin@123` |
 | Role | Admin |
 
-> **Important:** Change this password immediately in production!
-
----
-
-## Running Database Migrations
-
-```bash
-# From solution root
-dotnet ef migrations add InitialCreate \
-  --project src/EcommerceAI.Infrastructure \
-  --startup-project src/EcommerceAI.API
-
-dotnet ef database update \
-  --project src/EcommerceAI.Infrastructure \
-  --startup-project src/EcommerceAI.API
-```
+> Change this password immediately in any non-local environment.
 
 ---
 
 ## Health Check
 
-```
-GET /health
-→ 200 OK  (database reachable, app healthy)
-→ 503 ServiceUnavailable  (database unreachable)
+```bash
+curl http://localhost:5000/health
+
+# 200 OK           → database reachable, app healthy
+# 503 Unavailable  → database unreachable
 ```
 
 ---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+[MIT](LICENSE) — free to use, modify, and distribute.
 
 ---
 
-*Built with .NET 6, Azure OpenAI, Azure Cognitive Services, Redis, SQL Server, Docker & GitHub Actions.*
+<div align="center">
+
+Built with **ASP.NET Core 8** · **Angular 19** · **Azure OpenAI** · **Azure Cognitive Services** · **Redis** · **SQL Server** · **Docker** · **GitHub Actions**
+
+</div>
