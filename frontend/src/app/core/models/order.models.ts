@@ -1,0 +1,4 @@
+export interface OrderItem { id: number; productId: number; productName: string; productImage?: string; quantity: number; unitPrice: number; totalPrice: number; }
+export interface Order { id: number; userId: number; userName: string; status: string; paymentStatus: string; subTotal: number; taxAmount: number; shippingAmount: number; totalAmount: number; shippingAddress: string; shippingCity: string; shippingCountry: string; shippingPostalCode: string; notes?: string; items: OrderItem[]; createdAt: string; updatedAt: string; }
+export interface CreateOrderDto { shippingAddress: string; shippingCity: string; shippingCountry: string; shippingPostalCode: string; notes?: string; }
+export interface OrderList { orders: Order[]; totalCount: number; page: number; pageSize: number; totalPages?: number; }
